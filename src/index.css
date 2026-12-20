@@ -354,3 +354,46 @@ input, select, textarea, button {
     grid-template-columns: 1fr;
   }
 }
+/* Navbar Dropdown */
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown-trigger {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 4px 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.95rem;
+}
+
+.nav-dropdown-trigger:hover {
+  color: var(--accent);
+}
+
+.nav-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 180px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px 0;
+  z-index: 50;
+}
+
+.nav-dropdown-item {
+  display: block;
+  padding: 9px 14px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.nav-dropdown-item:hover {
+  background: var(--bg);
+  color: var(--accent);
+}
