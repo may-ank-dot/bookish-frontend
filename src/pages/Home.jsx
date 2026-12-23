@@ -23,12 +23,17 @@ export default function Home() {
     setError('');
     try {
       const cleanParams = Object.fromEntries(
-        Object.entries(active).filter(([, v]) => v.trim() !== '')
+        Object.entries(active).filter(([, v]) => String(v).trim() !== '')
       );
       const res = await booksApi.search(cleanParams);
-      setBooks(res.data || []);
+      const list = Array.isArray(res.data) ? res.data : res.data?.content ?? [];
+      setBooks(list);
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not load listings from the server.');
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          'Could not load listings from the server.'
+      );
     } finally {
       setLoading(false);
     }
@@ -173,38 +178,78 @@ export default function Home() {
           </div>
         ) : (
           <div className="grid-3">
-            {books.map((book) => (
-              <article key={book.id} className="book-card">
-                {book.imageUrl ? (
-                  <img src={book.imageUrl} alt={book.title} className="book-cover" />
-                ) : (
-                  <div className="book-cover-placeholder">No cover image</div>
-                )}
+            {books.map((book) => {
+              const coverUrl =
+                Array.isArray(book.imageUrls) && book.imageUrls.length > 0
+                  ? book.imageUrls[0]
+                  : book.imageUrl;
+              const photoCount = Array.isArray(book.imageUrls)
+                ? book.imageUrls.length
+                : book.imageUrl
+                  ? 1
+                  : 0;
 
-                <div className="book-body">
-                  <div className="row" style={{ justifyContent: 'space-between' }}>
-                    <span className={`badge ${book.bookCondition === 'NEW' ? 'badge-accent' : ''}`}>
-                      {book.bookCondition === 'NEW' ? 'New' : 'Second-Hand'}
-                    </span>
-                    <span className="muted" style={{ fontSize: '0.8rem' }}>
-                      {book.city}{book.zip ? `, ${book.zip}` : ''}
-                    </span>
+              return (
+                <article key={book.id} className="book-card">
+                  <div style={{ position: 'relative' }}>
+                    {coverUrl ? (
+                      <img src={coverUrl} alt={book.title} className="book-cover" />
+                    ) : (
+                      <div className="book-cover-placeholder">No cover image</div>
+                    )}
+                    {photoCount > 1 && (
+                      <span
+                        className="badge"
+                        style={{
+                          position: 'absolute',
+                          bottom: '10px',
+                          right: '10px',
+                          background: 'var(--bg)',
+                        }}
+                      >
+                        {photoCount} photos
+                      </span>
+                    )}
                   </div>
 
-                  <div>
-                    <h3 style={{ fontSize: '1.28rem', lineHeight: 1.25 }}>{book.title}</h3>
-                    <p className="muted" style={{ fontSize: '0.88rem', marginTop: '2px' }}>{book.author}</p>
-                  </div>
+                  <div className="book-body">
+                    <div className="row" style={{ justifyContent: 'space-between' }}>
+                      <span className={`badge ${book.bookCondition === 'NEW' ? 'badge-accent' : ''}`}>
+                        {book.bookCondition === 'NEW' ? 'New' : 'Second-Hand'}
+                      </span>
+                      <span className="muted" style={{ fontSize: '0.8rem' }}>
+                        {book.city}{book.zip ? `, ${book.zip}` : ''}
+                      </span>
+                    </div>
 
-                  <div className="row" style={{ justifyContent: 'space-between', marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid var(--border)' }}>
-                    <strong style={{ fontSize: '1.1rem' }}>₹{book.price}</strong>
-                    <Link to={`/books/${book.id}`} state={{ book }} className="btn-outline" style={{ padding: '6px 12px', fontSize: '0.85rem' }}>
-                      View Details
-                    </Link>
+                    <div>
+                      <h3 style={{ fontSize: '1.28rem', lineHeight: 1.25 }}>{book.title}</h3>
+                      <p className="muted" style={{ fontSize: '0.88rem', marginTop: '2px' }}>{book.author}</p>
+                    </div>
+
+                    <div
+                      className="row"
+                      style={{
+                        justifyContent: 'space-between',
+                        marginTop: 'auto',
+                        paddingTop: '12px',
+                        borderTop: '1px solid var(--border)',
+                      }}
+                    >
+                      <strong style={{ fontSize: '1.1rem' }}>₹{book.price}</strong>
+                      <Link
+                        to={`/books/${book.id}`}
+                        state={{ book }}
+                        className="btn-outline"
+                        style={{ padding: '6px 12px', fontSize: '0.85rem' }}
+                      >
+                        View Details
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

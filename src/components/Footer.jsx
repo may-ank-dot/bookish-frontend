@@ -6,7 +6,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <Link to="/" className="serif" style={{ fontSize: '1.5rem' }}>Bookiss</Link>
+            <Link to="/" className="serif" style={{ fontSize: '1.5rem' }}>Bookish</Link>
             <p className="muted" style={{ maxWidth: '340px', marginTop: '10px', fontSize: '0.9rem' }}>
               A hyperlocal marketplace connecting readers, students, and independent bookstores within the same city.
             </p>

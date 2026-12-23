@@ -55,7 +55,7 @@ export default function Navbar() {
         }}
       >
         <Link to="/" className="serif" style={{ fontSize: '1.6rem', letterSpacing: '-0.02em' }}>
-          Bookiss
+          Bookish
         </Link>
 
         <nav className="row" style={{ gap: '20px' }}>

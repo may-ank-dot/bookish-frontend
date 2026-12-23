@@ -24,7 +24,7 @@ export const companyApi = {
 
 // D. BOOKS & INVENTORY (/api/books)
 export const booksApi = {
-  search: (params) => api.get('/books', { params }), // city, zip, category, title, condition
+  search: (params) => api.get('/books', { params }),
   getByCompany: (companyId) => api.get(`/books/company/${companyId}`),
   uploadImage: (file) => {
     const formData = new FormData();
@@ -32,6 +32,12 @@ export const booksApi = {
     return api.post('/books/upload-image', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
+  },
+  uploadImages: async (files) => {
+    const responses = await Promise.all(
+      files.map((file) => booksApi.uploadImage(file))
+    );
+    return responses.map((res) => res.data.imageUrl).filter(Boolean);
   },
   clientSell: (data) => api.post('/books/client/sell', data),
   companyAdd: (data) => api.post('/books/company/add', data),
